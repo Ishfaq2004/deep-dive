@@ -1,68 +1,121 @@
 # Deep Dive
 
-A full-screen, keyboard-controlled diving game built on the Fish API.
-Count fish to open gates, collect coins, dodge creatures, and dive as deep as you can before your oxygen runs out.
+Deep Dive is an underwater diving game built using Next.js, Phaser 3, Node.js, Express and SQLite.
 
-Needs Node.js 22.13+ (uses the built-in `node:sqlite`; nothing to compile).
+The objective is to dive as deep as possible while collecting coins, avoiding creatures and managing your oxygen. Players need to solve fish-counting puzzles to unlock deeper ocean zones and can use the treasure they earn to purchase power-ups.
 
-## Layout
+The game uses the Fish API for puzzles and the Open-Meteo Marine API to retrieve real-world sea conditions that affect gameplay.
 
-    deep-dive/
-      shared/                  code + SQLite file used by more than one service
-      server/
-        identity-service/      accounts, JWTs, treasure, power-ups
-        challenge-service/     Fish API puzzles (answers stay server-side)
-        game-service/          live dives over WebSocket, leaderboard
-      frontend/                Next.js + React + Tailwind + Phaser
+## How the project works
 
-## Environment variables
+The project is split into a frontend, three backend services and a shared folder.
 
-| Variable | Used by | Default |
-|---|---|---|
-| `JWT_SECRET` | identity-service, game-service | `dev-secret` |
-| `INTERNAL_API_KEY` | all three services | `dev-internal-key` |
-| `PORT` | each service | see below |
-| `CHALLENGE_SERVICE_URL` | game-service | `http://localhost:4710` |
-| `IDENTITY_SERVICE_URL` | game-service | `http://localhost:4711` |
-| `NEXT_PUBLIC_GAME_WS_URL` | frontend | `ws://localhost:4712` |
-| `NEXT_PUBLIC_IDENTITY_URL` | frontend | `http://localhost:4711` |
-| `NEXT_PUBLIC_GAME_HTTP_URL` | frontend | `http://localhost:4712` |
+- `frontend` – Contains the user interface and the Phaser game.
+- `identity-service` – Handles registration, login, guest accounts, treasure and power-ups.
+- `challenge-service` – Retrieves puzzles from the Fish API and validates answers.
+- `game-service` – Manages diving sessions, scoring, oxygen, sea conditions and the leaderboard.
+- `shared` – Contains the database setup, JWT functions and common game rules.
 
-## Ports
+The frontend communicates with the backend through HTTP and uses WebSockets for live gameplay updates.
 
-| Service | Default port |
-|---|---|
-| challenge-service | 4710 |
-| identity-service | 4711 |
-| game-service | 4712 |
-| frontend (Next.js dev) | 4700 |
+## Requirements
 
-## First-time setup
+- Node.js 22.13 or later
+- npm
+- A modern web browser
 
-    cd shared && npm install && cd ..
-    cd server/identity-service && npm install && cd ../..
-    cd server/challenge-service && npm install && cd ../..
-    cd server/game-service && npm install && cd ../..
-    cd frontend && npm install && cd ..
+SQLite is built into Node.js, so there is no need to install a separate database. The database will be created automatically when the backend starts.
 
-## Run (four terminals, from the deep-dive folder)
+## 1. Installing dependencies
 
-    cd server/challenge-service && npm start
-    cd server/identity-service && npm start
-    cd server/game-service && npm start
-    cd frontend && npm run dev
+Extract the project ZIP and open the `deep-dive` folder in VS Code.
 
-Open http://localhost:4700, continue as guest, press Dive.
+Open a terminal from the root of the project and run the following commands one at a time:
+
+```bash
+npm ci --prefix shared
+npm ci --prefix server/challenge-service
+npm ci --prefix server/identity-service
+npm ci --prefix server/game-service
+npm ci --prefix frontend
+```
+
+This installs the dependencies required by each part of the application.
+
+## 2. Starting the game
+
+Open four separate terminals in VS Code. Make sure each terminal starts from the root of the project.
+
+### Terminal 1 – Challenge service
+
+```bash
+cd server/challenge-service
+npm start
+```
+
+### Terminal 2 – Identity service
+
+```bash
+cd server/identity-service
+npm start
+```
+
+### Terminal 3 – Game service
+
+```bash
+cd server/game-service
+npm start
+```
+
+### Terminal 4 – Frontend
+
+```bash
+cd frontend
+npm run dev
+```
+
+Keep all four terminals running while playing the game.
+
+The application uses the following ports:
+
+| Service           | Port |
+| ----------------- | ---- |
+| Frontend          | 4700 |
+| Challenge service | 4710 |
+| Identity service  | 4711 |
+| Game service      | 4712 |
+
+## 3. Playing the game
+
+Once all four services are running, open the following address in your browser:
+
+http://localhost:4700
+
+Create an account or select Continue as Guest. From the dashboard, select Dive to start playing.
+
+An internet connection is recommended for retrieving live puzzles and marine conditions. The game includes fallback mechanisms if the external services are unavailable.
 
 ## Controls
 
-| Key | Action |
-|---|---|
-| WASD / arrows | swim |
-| Space | dash |
-| Q | air tank |
-| E | time freeze |
-| F | fullscreen |
-| M | mute |
-| G | show hitboxes |
-| Esc | surface early |
+| Key               | Action                |
+| ----------------- | --------------------- |
+| WASD / Arrow keys | Swim                  |
+| Space             | Dash                  |
+| Q                 | Use Air Tank          |
+| E                 | Use Time Freeze       |
+| R                 | Use Sonar Ping        |
+| Enter             | Submit puzzle answer  |
+| F                 | Toggle fullscreen     |
+| M                 | Toggle sound          |
+| G                 | Show or hide hitboxes |
+| Esc               | Surface early         |
+
+Power-ups can be purchased from the shop using treasure earned during dives.
+
+## Configuration
+
+The project includes default settings for running locally. No additional environment configuration is required for the standard setup.
+
+## GitHub Repository
+
+https://github.com/Ishfaq2004/deep-dive
